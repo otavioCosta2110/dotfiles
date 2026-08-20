@@ -18,11 +18,15 @@ TERM = "xterm-256color"
 [mouse]
 hide_when_typing = true
 
-[terminal]
+# [terminal]
 # shell = { program = "/bin/zsh", args = ["-c", "tmux new -A -s temp_$$ && tmux kill-session -t temp_$$"] }
 # shell = { program = "/bin/fish", args = ["-c", "trap 'tmux kill-session -t temp_$fish_pid' EXIT; tmux new -A -s temp_$fish_pid"] }
-shell = { program = "/bin/fish", args = ["-c", "fish ~/.local/scripts/tmux-new-kill.fish"] }
+# shell = { program = "/bin/fish", args = ["~/.local/scripts/tmux-new-kill.fish"] }
+# shell = { program = "/bin/sh", args = ["-c", "exec tmux new-session -s alacritty_$$ -e SHOULD_DIE=1"] }
 
+[terminal.shell]
+program = "/usr/bin/env"
+args = ["fish", "/home/otavio/.local/scripts/tmux-new-kill.fish"]
 
 [font]
 normal = { family = "CaskaydiaCove NFM", style = "Regular" }
@@ -33,4 +37,4 @@ size = 15
 
 [window]
 dynamic_title = true
-opacity = 0.85
+opacity = 0.75

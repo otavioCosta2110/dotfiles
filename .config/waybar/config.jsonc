@@ -6,16 +6,17 @@
     "spacing": 0,
     "modules-left": [
         "custom/sysicon",
-        "hyprland/workspaces",
-        "sway/workspaces",
-        "wlr/taskbar",
-        "hyprland/window",
-        "sway/mode"
+        "sway/workspaces"
+        // "niri/workspaces"
+        // "wlr/taskbar"
+        // "niri/window"
     ],
     "modules-right": [
-    	"mpris",
+    	// "mpris",
         "tray",
+        "custom/weather",
         "group/system-resources",
+        "backlight",
         "network",
         "pulseaudio",
         "battery",
@@ -29,14 +30,24 @@
     "fixed-center": true,
     // "exclusive": false,
     "wlr/taskbar": {
-        "format": "{icon}  {name}",
-        "active-first": true
+        "format": "{icon}  {name}"
     },
     "tray": {
         "icon-size": 15,
         "spacing": 10,
 	"reverse-direction": true
     },
+  "niri/workspaces": {
+      "show-empty": false,
+      "all-outputs": false
+    },
+  "custom/weather": {
+    "format": "{}°",
+    "tooltip": true,
+    "interval": 3600,
+    "exec": "wttrbar",
+    "return-type": "json"
+  },
   "group/system-resources": {
     "orientation": "inherit",
     "drawer": {
@@ -51,7 +62,7 @@
   },
   "cpu": {
     "interval": 5,
-    "format": "󰍛  {usage}%",
+    "format": "󰍛  {usage}% ",
     "on-click": "alacritty -e btop"
   },
   "memory": {
@@ -133,12 +144,16 @@
     "custom/sysicon": {
         "format": ""
     },
-    "hyprland/window": {
+    "niri/window": {
         "rewrite": {
             "(.*) — Mozilla Firefox": "$1",
             "Mozilla Firefox": "Loading...",
             "(.*) - Visual Studio Code": "$1"
         }
+    },
+    "backlight": {
+        "format": "{percent}% {icon} ",
+        "format-icons": [ "", "" ]
     },
     "power-profiles-daemon": {
       "format": "{icon}",

@@ -1,65 +1,145 @@
 #!/usr/bin/env python3
-import sys
-import requests
+
+import argparse
 import json
+import os
+import sys
+from datetime import datetime
 
-def rastrear_wonca(codigo):
-    """API Wonca Labs - Rastreamento"""
-    url = "https://api-labs.wonca.com.br/wonca.labs.v1.LabsService/Track"
-    api_key = "wC5XLPZKcCj9wabjKvQOKvcW534bq8qbrM56oqJ4jK4"  # Substitua pela sua chave da API
-    headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Apikey {api_key}"
-    }
-    data = {"code": codigo}
-    
+import requests
+
+API_URL = "https://api-labs.wonca.com.br/wonca.labs.v1.LabsService/Track"
+
+
+class WoncaTracker:
+
+    def __init__(self, api_key: str):
+        self.session = requests.Session()
+        self.session.headers.update({
+            "Authorization": f"Apikey {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "WoncaTracker/1.0"
+        })
+
+    def track(self, code: str):
+        response = self.session.post(
+            API_URL,
+            json={"code": code},
+            timeout=15
+        )
+
+        response.raise_for_status()
+
+        data = response.json()
+
+        if "json" in data:
+            data["json"] = json.loads(data["json"])
+
+        return data
+
+
+def fmt_date(date_string):
+    if not date_string:
+        return "-"
+
     try:
-        response = requests.post(url, json=data, headers=headers, timeout=10)
-        response.raise_for_status()  # Levanta exceção para erros HTTP
-        return response.json()
-    except requests.exceptions.RequestException as e:
-        print(f"❌ Erro na requisição: {e}")
-        return None
-    except ValueError as e:
-        print(f"❌ Erro ao decodificar JSON: {e}")
-        return None
+        dt = datetime.strptime(date_string, "%Y-%m-%d %H:%M:%S.%f")
+        return dt.strftime("%d/%m/%Y %H:%M")
+    except Exception:
+        return date_string
 
-if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Uso: ./rastreio <codigo>")
+
+def cidade(unidade):
+    if not unidade:
+        return "-"
+
+    endereco = unidade.get("endereco", {})
+    cidade = endereco.get("cidade", "")
+    uf = endereco.get("uf", "")
+
+    if cidade and uf:
+        return f"{cidade}/{uf}"
+
+    return cidade or uf or "-"
+
+
+def imprimir(resultado):
+
+    dados = resultado["json"]
+
+    print("=" * 60)
+    print(f"Código........: {dados.get('codObjeto')}")
+    print(f"Tipo..........: {dados['tipoPostal']['descricao']}")
+    print(f"Categoria.....: {dados['tipoPostal']['categoria']}")
+    print(f"Previsão......: {dados.get('dtPrevista','-')}")
+    print(f"Situação......: {dados.get('situacao')}")
+    print("=" * 60)
+
+    eventos = dados.get("eventos", [])
+
+    for evento in eventos:
+
+        origem = cidade(evento.get("unidade"))
+        destino = cidade(evento.get("unidadeDestino"))
+
+        data = fmt_date(
+            evento.get("dtHrCriado", {}).get("date")
+        )
+
+        print(f"\n📅 {data}")
+        print(f"📍 {origem}")
+
+        if destino != "-":
+            print(f"➡️  {destino}")
+
+        print(f"📦 {evento.get('descricao')}")
+
+        detalhe = evento.get("detalhe")
+        if detalhe:
+            print(f"ℹ️  {detalhe}")
+
+
+def main():
+
+    parser = argparse.ArgumentParser(
+        description="Rastreamento Correios via Wonca Labs"
+    )
+
+    parser.add_argument(
+        "codigo",
+        help="Código de rastreamento"
+    )
+
+    args = parser.parse_args()
+
+    api_key = "wC5XLPZKcCj9wabjKvQOKvcW534bq8qbrM56oqJ4jK4"
+
+    if not api_key:
+        print("Defina a variável de ambiente WONCA_API_KEY")
         sys.exit(1)
 
-    codigo = sys.argv[1]
+    tracker = WoncaTracker(api_key)
 
-    print(f"🔍 Rastreando código: {codigo}")
-    
-    resultado = rastrear_wonca(codigo)
-    
-    if resultado:
-        print("✅ Dados recebidos com sucesso!")
-        print(f"📦 Código: {codigo}")
+    try:
+        resultado = tracker.track(args.codigo)
+        imprimir(resultado)
 
-        # Parse the inner JSON
-        try:
-            dados = json.loads(resultado['json'])
-            print(f"📋 Tipo: {dados.get('tipoPostal', {}).get('descricao', 'N/A')}")
-            print(f"📅 Data prevista: {dados.get('dtPrevista', 'N/A')}")
+    except requests.HTTPError as e:
+        print(f"Erro HTTP: {e.response.status_code}")
+        print(e.response.text)
 
-            if 'eventos' in dados and dados['eventos']:
-                print("\n📜 Histórico de rastreamento:")
-                for evento in dados['eventos']:
-                    data = evento.get('dtHrCriado', {}).get('date', 'N/A')
-                    descricao = evento.get('descricao', 'N/A')
-                    if evento.get('unidade'):
-                        endereco = evento['unidade'].get('endereco', {})
-                        local = f"{endereco.get('cidade', '')}, {endereco.get('uf', '')}".strip(', ')
-                    else:
-                        local = 'N/A'
-                    print(f"  📅 {data} - 📍 {local} - 🔍 {descricao}")
-            else:
-                print("ℹ️  Nenhum evento encontrado")
-        except json.JSONDecodeError:
-            print("❌ Erro ao parsear resposta JSON")
-            print(f"Resposta completa: {resultado}")
-    else:
-        print("❌ Falha ao obter dados de rastreamento")
+    except requests.Timeout:
+        print("Timeout na conexão.")
+
+    except requests.RequestException as e:
+        print(f"Erro de rede: {e}")
+
+    except json.JSONDecodeError:
+        print("Resposta inválida da API.")
+
+    except KeyboardInterrupt:
+        print("\nCancelado pelo usuário.")
+
+
+if __name__ == "__main__":
+    main()

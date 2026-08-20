@@ -23,6 +23,7 @@ set $mod2 Mod1
 ################# Define the movements keys - variables
 
 set $term alacritty
+set $discord $term -e "/home/otavio/.cargo/bin/concord"
 set $up k
 set $down j
 set $left h
@@ -95,7 +96,9 @@ bindsym $mod+Shift+plus move container to workspace $ws12; workspace $ws12
 bindsym $mod+shift+d exec dmenu_run -i -nb '#191919' -nf '#fea63c' -sb '#fea63c' -sf '#191919' -fn 'NotoMonoRegular:bold:pixelsize=14'
 
 # bindsym $mod+d exec rofi -no-config -no-lazy-grab -show drun -modi drun
-bindsym $mod+d exec fuzzel
+bindsym $mod+d exec rofi -no-lazy-grab -show drun -modi drun -no-fixed-num-lines -lines 5 -theme ~/.config/rofi/minimenu
+
+# bindsym $mod+d exec fuzzel
 
 # change keyboard layout
 # bindsym $mod2+space exec ~/.local/scripts/changelayout.sh
@@ -103,7 +106,7 @@ bindsym $mod+d exec fuzzel
 ################# how to exit, logoff, suspend, ...
 
 # discord
-bindsym $mod2+D exec discord
+bindsym $mod2+D exec $discord
 
 # record screen
 bindsym $mod+ctrl+r exec /home/otavio/.local/scripts/recording.sh
@@ -222,7 +225,7 @@ exec wl-paste --type image --watch cliphist store
 #        resume 'swaymsg "output * power on"' \
 #        timeout 1800 'systemctl suspend' \
 #        before-sleep 'swaylock -f -c 000000'
-exec syshud &
+# exec syshud &
 
 # Authentication dialog
 exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
@@ -291,26 +294,15 @@ bindsym $mod+ctrl+c exec $term -e "calcurse"
 # Screenshot - use grim/slurp instead of flameshot for sway
 # bindsym Print exec ~/.local/scripts/screenshot.sh
 # bindsym $mod+Shift+s exec ~/.local/scripts/screenshot.sh area
-bindsym Print exec hyprshot -m output -o ~/Pictures/screenshots/
+# bindsym Print exec hyprshot -m output -o ~/Pictures/screenshots/
 # bindsym $mod+Shift+s exec hyprshot -m region -z -o ~/Pictures/screenshots/
 # bindsym $mod+Shift+s exec grim -g "$(slurp)" -t png - | satty --filename - --fullscreen --output-filename ~/Pictures/Screenshots/satty-$(date '+%Y%m%d-%H:%M:%S').png
 # bindsym $mod+Shift+s exec sh -c 'grim -g "$(slurp)" -t png - | satty --filename - --fullscreen --output-filename ~/Pictures/Screenshots/satty-$(date "+%Y%m%d-%H:%M:%S").png'
 # bindsym $mod+Print exec lutris-gamepad-ui
 
-set $satty satty -f - --initial-tool=arrow --copy-command=wl-copy --actions-on-escape="save-to-clipboard,exit" --brush-smooth-history-size=5 --disable-notifications
+set $satty satty -f - --initial-tool=crop --copy-command=wl-copy --actions-on-escape="save-to-clipboard,exit" --brush-smooth-history-size=5 --disable-notifications --fullscreen
 
-bindsym $mod+Shift+s exec grim -g "$(slurp)" -t png - | $satty
-
-set $printscreen_mode "printscreen (r:region, f:full, w:window)"
-mode $printscreen_mode {
-    bindsym r exec swaymsg 'mode "default"' && grim -t png -g "$(slurp -d)" - | $satty
-    bindsym f exec swaymsg 'mode "default"' && grim -t png - | $satty
-    bindsym w exec swaymsg 'mode "default"' && swaymsg -t get_tree | jq -r '.. | select(.focused?) | .rect | "\(.x),\(.y) \(.width)x\(.height)"' | grim -t png -g - - | $satty
-
-    bindsym Return mode "default"
-    bindsym Escape mode "default"
-}
-bindsym $mod+Shift+p mode $printscreen_mode
+bindsym $mod+Shift+s exec grim -o "$(swaymsg -t get_outputs | jq -r '.[] | select(.focused).name')" -t png - | $satty
 
 ################# floating or tiled rules         
 
@@ -490,6 +482,7 @@ bindsym $mod+p bar mode toggle
 # Additional sway-specific configurations
 input "type:keyboard" {
     xkb_layout br
+    xkb_variant abnt2
     xkb_options grp:alt_space_toggle
     repeat_delay 250
     repeat_rate 35
@@ -507,13 +500,13 @@ input * {
 output "HDMI-A-1" {
     mode 1920x1080@99.65Hz
     pos 0 0
-    bg ~/Pictures/wallpapers/blue.png fill
+    bg /home/otavio/Pictures/wallpapers/chrono.png fill
 }
 
 output "eDP-1" {
     mode 1920x1080@60Hz
     pos 1920 0
-    bg ~/Pictures/wallpapers/blue.png fill
+    bg /home/otavio/Pictures/wallpapers/chrono.png fill
     scale 1.2
 }
 
@@ -522,12 +515,22 @@ seat seat0 xcursor_theme Adwaita 24
 
 # exec_always ~/.local/scripts/idle-inhibitor
 # exec /home/otavio/.cargo/bin/sleepwatcher-rs & > ~/sleep.log 
-exec /usr/lib/xdg-desktop-portal -r & /usr/lib/xdg-desktop-portal-wlr
+exec /usr/lib/xdg-desktop-portal -r & /usr/lib/xdg-desktop-portal-wlr & /usr/lib/xdg-desktop-portal-gtk
+exec fcitx5 -d
 exec swayidle -w \
-  before-sleep 'swaylock -f -c 000000'
+  before-sleep 'swaylock -f -c 000000' \
+  after-resume 'swaymsg output eDP-1 enable'
 
 # bindsym $mod+Ctrl+L exec swayidle -w \
 #   timeout 1 'swaylock -f -c 000000' \
 #   timeout 2 'swaymsg "output * dpms off"' \
 #   resume 'swaymsg "output * dpms on"' & sleep 6 && killall swayidle
 bindsym $mod+Ctrl+L exec ~/.local/scripts/lock_and_off.sh
+bindsym $mod+Ctrl+d exec ~/.local/scripts/toggle_notebook_display.sh
+
+blur enable
+blur_xray on
+blur_radius 7
+blur_passes 3
+layer_effects "waybar" blur enable
+layer_effects "oldbar" blur enable

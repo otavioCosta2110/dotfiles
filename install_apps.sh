@@ -73,6 +73,7 @@ common_packages=(
     ttf-cascadia-code-nerd
     ttf-jetbrains-mono-nerd
     inter-font
+    calcurse
 )
 
 # i3-specific packages

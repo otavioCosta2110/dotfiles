@@ -11,6 +11,7 @@ if status is-interactive
 
   set -gx EDITOR '/bin/nvim'
   set -gx TERM xterm-256color
+  # set -gx GTK_IM_MODULE gtk-im-context-simple
 
   # Zoxide initialization
   zoxide init fish | source
@@ -19,6 +20,8 @@ if status is-interactive
   alias v=nvim
   alias ls="exa --icons --color auto -g --group-directories-first"
   alias cd="z"
+  alias k="kubectl"
+  alias gs="git status"
   # alias tf="terraform"
 
   # Tmux configuration
@@ -56,5 +59,12 @@ if status is-interactive
 
   bind \cf '~/.local/scripts/tmux-sessionizer.sh'
 
+  if not set -q TMUX
+    exec tmux new-session -e ALACRITTY=1
+  end
+
   starship init fish | source
 end
+
+# Generated for envman. Do not edit.
+test -s ~/.config/envman/load.fish; and source ~/.config/envman/load.fish
