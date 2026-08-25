@@ -304,6 +304,8 @@ set $satty satty -f - --initial-tool=crop --copy-command=wl-copy --actions-on-es
 
 bindsym $mod+Shift+s exec grim -o "$(swaymsg -t get_outputs | jq -r '.[] | select(.focused).name')" -t png - | $satty
 
+bindsym $mod+Shift+o exec grim -g "$(slurp)" - | tesseract stdin stdout | wl-copy
+
 ################# floating or tiled rules         
 
 for_window [title=".*DEBUG.*"] floating enable
@@ -427,7 +429,7 @@ set $gray #a89984
 set $darkgray #bdbdbd
 
 # exec echo "@define-color background rgba(0,0,0,0.85);" > ~/.config/waybar/waybar.css
-exec waybar
+exec qs
 
 # bar {
 #     # workspace_buttons yes
@@ -497,6 +499,7 @@ input "type:touchpad" {
 input * {
     scroll_factor 0.7
 }
+
 output "HDMI-A-1" {
     mode 1920x1080@99.65Hz
     pos 0 0
@@ -509,6 +512,8 @@ output "eDP-1" {
     bg /home/otavio/Pictures/wallpapers/chrono.png fill
     scale 1.2
 }
+
+output * max_render_time 2
 
 # Seat configuration for Wayland
 seat seat0 xcursor_theme Adwaita 24
@@ -528,9 +533,7 @@ exec swayidle -w \
 bindsym $mod+Ctrl+L exec ~/.local/scripts/lock_and_off.sh
 bindsym $mod+Ctrl+d exec ~/.local/scripts/toggle_notebook_display.sh
 
-blur enable
+blur disable
 blur_xray on
-blur_radius 7
-blur_passes 3
-layer_effects "waybar" blur enable
-layer_effects "oldbar" blur enable
+blur_radius 5
+blur_passes 2

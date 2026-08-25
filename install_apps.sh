@@ -9,7 +9,7 @@ if ! command -v yay &> /dev/null; then
     rm -rf yay
 fi
 
-yay -Syu --required --noconfirm
+yay -Syu --needed --noconfirm
 
 common_packages=(
     alacritty
@@ -60,7 +60,6 @@ common_packages=(
     starship
     ttf-cascadia-code-nerd
     nwg-look
-    radeon-profile-daemon
     fish
     starship
     tmux

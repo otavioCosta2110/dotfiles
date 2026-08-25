@@ -15,4 +15,5 @@
 .config/swaync
 .config/fish
 .config/starship.toml
+.config/quickshell
 .local/scripts

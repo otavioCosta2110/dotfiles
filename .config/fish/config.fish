@@ -18,7 +18,7 @@ if status is-interactive
 
   alias tmux='tmux -2'
   alias v=nvim
-  alias ls="exa --icons --color auto -g --group-directories-first"
+  alias ls="exa --icons --color auto -g --group-directories-first --sort name"
   alias cd="z"
   alias k="kubectl"
   alias gs="git status"
@@ -52,16 +52,11 @@ if status is-interactive
     echo -en "\e]133;A\e\\"
   end
 
-  set -x WLR_NO_HARDWARE_CURSORS 1
   set -x WLR_RENDERER vulkan
   set -x __GL_THREADED_OPTIMIZATIONS 1
   set -x mesa_glthread true
 
   bind \cf '~/.local/scripts/tmux-sessionizer.sh'
-
-  if not set -q TMUX
-    exec tmux new-session -e ALACRITTY=1
-  end
 
   starship init fish | source
 end
