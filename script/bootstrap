@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+#
+# Bootstrap: single entry point for setting up dotfiles and packages.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+source "${SCRIPT_DIR}/helpers"
+
+# ---
+
+DO_INSTALL=false
+DO_DEPLOY=false
+DO_PULL=false
+DO_UPGRADE=false
+DE=""
+
+parse_args () {
+  if [[ $# -eq 0 ]]; then
+    usage
+  fi
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --install)
+        DO_INSTALL=true
+        shift
+        ;;
+      --deploy)
+        DO_DEPLOY=true
+        shift
+        ;;
+      --pull)
+        DO_PULL=true
+        shift
+        ;;
+      --upgrade)
+        DO_UPGRADE=true
+        shift
+        ;;
+      -h|--help)
+        usage
+        ;;
+      -*)
+        fail "Unknown option: $1"
+        ;;
+      *)
+        if [[ -n "$DE" ]]; then
+          fail "Unexpected argument: $1"
+        fi
+        DE="$1"
+        shift
+        ;;
+    esac
+  done
+
+  # --pull is standalone
+  if $DO_PULL; then
+    if [[ -n "$DE" ]] || $DO_INSTALL || $DO_DEPLOY || $DO_UPGRADE; then
+      fail "--pull cannot be combined with other options"
+    fi
+    return
+  fi
+
+  # Bare invocation with DE: install + deploy
+  if [[ -n "$DE" ]] && ! $DO_INSTALL && ! $DO_DEPLOY; then
+    DO_INSTALL=true
+    DO_DEPLOY=true
+  fi
+
+  # --deploy alone or --install alone is fine, no DE required unless --install
+  if $DO_INSTALL && [[ -z "$DE" ]]; then
+    fail "No DE specified. Usage: bootstrap --install <i3|hyprland|sway>"
+  fi
+}
+
+# ---
+
+main () {
+  parse_args "$@"
+
+  echo ""
+
+  if $DO_PULL; then
+    bash "${SCRIPT_DIR}/pull"
+    echo ""
+    success "All done!"
+    return
+  fi
+
+  if $DO_INSTALL; then
+    if $DO_UPGRADE; then
+      export DO_UPGRADE=true
+    fi
+    bash "${SCRIPT_DIR}/install" "$DE"
+  fi
+
+  if $DO_DEPLOY; then
+    bash "${SCRIPT_DIR}/deploy"
+  fi
+
+  echo ""
+  success "All done!"
+}
+
+main "$@"

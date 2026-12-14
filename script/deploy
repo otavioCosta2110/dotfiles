@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+#
+# Deploy dotfiles from the repo into $HOME and create symlinks with stow.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+source "${SCRIPT_DIR}/helpers"
+
+deploy_files () {
+  info "Deploying dotfiles..."
+
+  mapfile -t DOTFILES < "${DOTFILES_ROOT}/dir_list"
+
+  for file in "${DOTFILES[@]}"; do
+    [[ -z "$file" ]] && continue
+
+    local src="${DOTFILES_ROOT}/${file}"
+    local target_dir
+    target_dir="$(dirname "${HOME}/${file}")"
+
+    if [[ ! -d "$target_dir" ]]; then
+      mkdir -p "$target_dir"
+      info "Created ${target_dir}"
+    fi
+
+    cp -r "$src" "$target_dir"
+  done
+
+  success "Dotfiles copied to \$HOME"
+}
+
+stow_dotfiles () {
+  info "Creating symlinks with stow..."
+
+  cd "$DOTFILES_ROOT" || return
+
+  for dir in */; do
+    [[ ! -d "$dir" ]] && continue
+    dir="${dir%/}"
+    stow --target="$HOME" --restow "$dir"
+    info "Stowed ${dir}"
+  done
+
+  success "All symlinks created"
+}
+
+# ---
+
+main () {
+  deploy_files
+  stow_dotfiles
+  success "Deploy complete"
+}
+
+main "$@"

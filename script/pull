@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+#
+# Pull live config files from $HOME back into the repo.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+source "${SCRIPT_DIR}/helpers"
+
+main () {
+  info "Pulling live configs into repo..."
+
+  mapfile -t DOTFILES < "${DOTFILES_ROOT}/dir_list"
+
+  for file in "${DOTFILES[@]}"; do
+    [[ -z "$file" ]] && continue
+
+    local source_file="${HOME}/${file}"
+    local target_file="${DOTFILES_ROOT}/${file}"
+    local target_dir
+    target_dir="$(dirname "${target_file}")"
+
+    if [[ ! -e "$source_file" ]]; then
+      warn "Skipping ${file} (does not exist in \$HOME)"
+      continue
+    fi
+
+    if [[ "$(dirname "$file")" != "." ]]; then
+      mkdir -p "$target_dir"
+    fi
+
+    if command -v rsync &>/dev/null; then
+      rsync -a "$source_file" "$target_file"
+    elif [[ -d "$source_file" ]]; then
+      cp -a "${source_file}/." "$target_file"
+    else
+      cp -a "$source_file" "$target_file"
+    fi
+
+    info "Pulled ${file}"
+  done
+
+  success "Pull complete"
+}
+
+main "$@"

@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+#
+# Install packages for a given desktop environment.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+source "${SCRIPT_DIR}/helpers"
+
+# ---
+
+ensure_yay () {
+  if command -v yay &>/dev/null; then
+    return
+  fi
+
+  info "yay not found, installing..."
+  sudo pacman -S --needed --noconfirm git base-devel
+  local tmp
+  tmp="$(mktemp -d)"
+  git clone https://aur.archlinux.org/yay.git "$tmp/yay"
+  (cd "$tmp/yay" && makepkg -si --noconfirm)
+  rm -rf "$tmp"
+  success "yay installed"
+}
+
+# ---
+
+common_packages=(
+  alacritty
+  btop
+  brightnessctl
+  brave-browser
+  calcurse
+  discord
+  dmenu
+  exa
+  exo
+  flatpak
+  fuzzel
+  fzf
+  gnome-keyring
+  grep
+  inter-font
+  jq
+  libnotify
+  lutris
+  mako
+  neovim
+  networkmanager
+  noto-fonts
+  noto-fonts-emoji
+  nwg-look
+  pavucontrol
+  playerctl
+  polkit-gnome
+  power-profiles-daemon
+  prismlauncher
+  python3
+  qbittorrent
+  qimgv
+  ripgrep
+  rofi
+  satty
+  spotify
+  starship
+  steam
+  tar
+  thunar
+  thunar-volman
+  gvfs
+  gvfs-mtp
+  tmux
+  ttf-cascadia-code-nerd
+  ttf-jetbrains-mono-nerd
+  ttf-nerd-fonts-symbols
+  ttf-nerd-fonts-symbols-common
+  tumbler
+  unzip
+  vim
+  wine
+  xfce4-settings
+  zathura
+  zip
+  zoxide
+)
+
+i3_packages=(
+  arandr
+  autotiling
+  flameshot
+  i3-wm
+  i3lock
+  i3status
+  xclip
+)
+
+hyprland_packages=(
+  cliphist
+  grim
+  hy3
+  hyprlock
+  hyprshot
+  slurp
+  swaybg
+  swaync
+  syshud
+  waybar
+  wl-clipboard
+  xdg-desktop-portal-hyprland
+)
+
+sway_packages=(
+  autotiling
+  cliphist
+  dmenu
+  gammastep
+  hyprshot
+  swayosd
+  syshud
+  waybar
+  wl-clipboard
+  xdg-desktop-portal-wlr
+)
+
+# ---
+
+install_packages () {
+  local de="$1"
+  local packages=()
+
+  case "$de" in
+    i3)      packages=("${common_packages[@]}" "${i3_packages[@]}") ;;
+    hyprland) packages=("${common_packages[@]}" "${hyprland_packages[@]}") ;;
+    sway)    packages=("${common_packages[@]}" "${sway_packages[@]}") ;;
+    *)       fail "Unknown DE: $de" ;;
+  esac
+
+  ensure_yay
+
+  if [[ "${DO_UPGRADE:-}" == "true" ]]; then
+    info "Upgrading system..."
+    yay -Syu --noconfirm
+    success "System upgraded"
+  fi
+
+  info "Installing packages for ${de}..."
+
+  local failed=()
+  for pkg in "${packages[@]}"; do
+    if ! yay -S --needed --noconfirm "$pkg" &>/dev/null; then
+      failed+=("$pkg")
+      warn "Failed to install $pkg"
+    fi
+  done
+
+  if [[ ${#failed[@]} -gt 0 ]]; then
+    warn "${#failed[@]} package(s) failed to install:"
+    for pkg in "${failed[@]}"; do
+      printf "    - %s\n" "$pkg"
+    done
+    return 1
+  fi
+
+  success "All packages installed for ${de}"
+}
+
+# ---
+
+main () {
+  local de="${1:-}"
+
+  if [[ -z "$de" ]]; then
+    fail "No DE specified. Usage: $(basename "$0") <i3|hyprland|sway>"
+  fi
+
+  install_packages "$de"
+}
+
+main "$@"

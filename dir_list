@@ -16,4 +16,5 @@
 .config/fish
 .config/starship.toml
 .config/quickshell
+.config/foot
 .local/scripts
