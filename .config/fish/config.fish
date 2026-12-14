@@ -18,7 +18,7 @@ if status is-interactive
 
   alias tmux='tmux -2'
   alias v=nvim
-  alias ls="exa --icons --color auto -g --group-directories-first --sort name"
+  alias ls="exa --icons --color auto -g --group-directories-first --sort date"
   alias cd="z"
   alias k="kubectl"
   alias gs="git status"

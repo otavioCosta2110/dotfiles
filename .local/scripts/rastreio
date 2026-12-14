@@ -112,7 +112,7 @@ def main():
 
     args = parser.parse_args()
 
-    api_key = "wC5XLPZKcCj9wabjKvQOKvcW534bq8qbrM56oqJ4jK4"
+    api_key = "-iJcsHP_wt9wuHCqEJKJmkjD9IQ9pgcXN995qfKjOPQ"
 
     if not api_key:
         print("Defina a variável de ambiente WONCA_API_KEY")

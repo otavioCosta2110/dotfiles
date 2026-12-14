@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 switch_to() {
     if [[ -z $TMUX ]]; then
-        tmux attach-session -t $1
+        exec tmux attach-session -t "$1"
     else
-        tmux switch-client -t $1
+        tmux switch-client -t "$1"
     fi
 }
 

@@ -22,7 +22,9 @@ set $mod2 Mod1
 
 ################# Define the movements keys - variables
 
-set $term alacritty
+# set $term GTK_IM_MODULE=simple ghostty
+# foot client, talks to the `foot --server` started below (see "terminals" exec)
+set $term footclient
 set $discord $term -e "/home/otavio/.cargo/bin/concord"
 set $up k
 set $down j
@@ -96,7 +98,8 @@ bindsym $mod+Shift+plus move container to workspace $ws12; workspace $ws12
 bindsym $mod+shift+d exec dmenu_run -i -nb '#191919' -nf '#fea63c' -sb '#fea63c' -sf '#191919' -fn 'NotoMonoRegular:bold:pixelsize=14'
 
 # bindsym $mod+d exec rofi -no-config -no-lazy-grab -show drun -modi drun
-bindsym $mod+d exec rofi -no-lazy-grab -show drun -modi drun -no-fixed-num-lines -lines 5 -theme ~/.config/rofi/minimenu
+# bindsym $mod+d exec rofi -no-lazy-grab -show drun -modi drun -no-fixed-num-lines -lines 5 -theme ~/.config/rofi/minimenu
+bindsym $mod+d exec rofi -show drun -theme dmenu.rasi
 
 # bindsym $mod+d exec fuzzel
 
@@ -215,6 +218,9 @@ exec_always autotiling
 exec wl-paste --type text --watch cliphist store
 exec wl-paste --type image --watch cliphist store
 
+# terminal server for $term=footclient (windows are just clients of this)
+exec foot --server
+
 
 # exec ~/.local/scripts/screenlock.sh &
 # exec "swaylock -c 000000"
@@ -288,7 +294,8 @@ bindsym $mod+e exec Thunar
 # bindsym $mod+Ctrl+s exec "/home/otavio/dev/popup-browser/start.sh"
 bindsym $mod+o exec $term -e bash -c "/home/otavio/.local/scripts/run-old-game-launcher"
 bindsym $mod+Shift+f exec "~/.local/scripts/fuzzel_fzf.sh" 
-bindsym $mod+Shift+V exec $term -e "/home/otavio/.local/scripts/tmux-sessionizer.sh"
+# bindsym $mod+Shift+V exec $term -e "/home/otavio/.local/scripts/tmux-sessionizer.sh"
+bindsym $mod+Shift+V exec foot -e /home/otavio/.local/scripts/tmux-sessionizer.sh
 bindsym $mod+ctrl+c exec $term -e "calcurse"
 
 # Screenshot - use grim/slurp instead of flameshot for sway
@@ -428,8 +435,10 @@ set $aqua #3C3836
 set $gray #a89984
 set $darkgray #bdbdbd
 
+exec /home/otavio/.local/bin/old_overlay
+
 # exec echo "@define-color background rgba(0,0,0,0.85);" > ~/.config/waybar/waybar.css
-exec qs
+# exec qs
 
 # bar {
 #     # workspace_buttons yes
@@ -479,7 +488,7 @@ mode "resize" {
         bindsym Escape mode "default"
 }
 
-bindsym $mod+p bar mode toggle
+bindsym $mod+p exec overlayctl toggle
 
 # Additional sway-specific configurations
 input "type:keyboard" {
@@ -532,8 +541,3 @@ exec swayidle -w \
 #   resume 'swaymsg "output * dpms on"' & sleep 6 && killall swayidle
 bindsym $mod+Ctrl+L exec ~/.local/scripts/lock_and_off.sh
 bindsym $mod+Ctrl+d exec ~/.local/scripts/toggle_notebook_display.sh
-
-blur disable
-blur_xray on
-blur_radius 5
-blur_passes 2

@@ -3,7 +3,7 @@
 
 local mod  = "SUPER"
 local mod2 = "ALT"
-local satty = 'satty -f - --initial-tool=arrow --copy-command=wl-copy --actions-on-escape="save-to-clipboard,exit" --brush-smooth-history-size=5 --disable-notifications'
+local satty = 'satty -f - --initial-tool=crop --copy-command=wl-copy --actions-on-escape="save-to-clipboard,exit" --brush-smooth-history-size=5 --disable-notifications --fullscreen'
 
 ---------------- Application keybinds ----------------
 hl.bind(mod .. " + RETURN",           hl.dsp.exec_cmd("alacritty"))
@@ -16,11 +16,11 @@ hl.bind("CONTROL + ALT + KP_ENTER",   hl.dsp.exec_cmd("alacritty"))
 
 ---------------- System applications ----------------
 hl.bind(mod .. " + SHIFT + D",        hl.dsp.exec_cmd("dmenu_run -i -nb '#191919' -nf '#fea63c' -sb '#fea63c' -sf '#191919' -fn 'NotoMonoRegular:bold:pixelsize=14'"))
-hl.bind(mod .. " + D",                hl.dsp.exec_cmd("fuzzel"))
+-- hl.bind(mod .. " + D",                hl.dsp.exec_cmd("rofi -show drun -theme dmenu.rasi"))
 hl.bind(mod .. " + SHIFT + F",        hl.dsp.exec_cmd("~/.local/scripts/fuzzel_fzf.sh"))
 -- hl.bind(mod2 .. " + D",            hl.dsp.exec_cmd("vesktop"))
 hl.bind(mod .. " + CONTROL + R",      hl.dsp.exec_cmd("/home/otavio/.local/scripts/recording.sh"))
-hl.bind(mod .. " + V",                hl.dsp.exec_cmd("pkill fuzzel || cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"))
+-- hl.bind(mod .. " + V",                hl.dsp.exec_cmd("pkill fuzzel || cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"))
 hl.bind("CONTROL + SHIFT + ESCAPE",   hl.dsp.exec_cmd("alacritty -e btop"))
 hl.bind("CONTROL + ALT + M",          hl.dsp.exec_cmd("xfce4-settings-manager"))
 hl.bind("CONTROL + ALT + U",          hl.dsp.exec_cmd("pavucontrol"))
@@ -31,7 +31,7 @@ hl.bind(mod .. " + O",                hl.dsp.exec_cmd('alacritty -e bash -c "/ho
 hl.bind(mod .. " + SHIFT + V",        hl.dsp.exec_cmd('alacritty -e "/home/otavio/.local/scripts/tmux-sessionizer.sh"'))
 
 ---------------- Screenshots ----------------
-hl.bind(mod .. " + SHIFT + S",        hl.dsp.exec_cmd('grim -g "$(slurp)" -t png - | ' .. satty))
+hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd([=[grim -o "$(hyprctl -j monitors | jq -r '.[] | select(.focused).name')" -t png - | ]=] .. satty))
 
 ---------------- Window management ----------------
 hl.bind(mod .. " + Q",                hl.dsp.window.close())
@@ -75,12 +75,6 @@ hl.bind(mod .. " + SHIFT + EQUAL",    hl.dsp.window.move({ workspace = 12 }))
 hl.bind("ALT + TAB",                  hl.dsp.focus({ workspace = "e+1" }))
 hl.bind("ALT + SHIFT + TAB",          hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mod .. " + TAB",              hl.dsp.focus({ workspace = "previous" }))
-
----------------- Layout controls ----------------
-hl.bind(mod .. " + G",                hl.dsp.layout("orientationleft"))
-hl.bind(mod .. " + S",                hl.dsp.layout("orientationtop"))
-hl.bind(mod .. " + Z",                hl.dsp.layout("orientationcenter"))
-hl.bind(mod .. " + SHIFT + E",        hl.dsp.layout("togglesplit"))
 
 ---------------- Resize mode (submap) ----------------
 hl.bind(mod .. " + R",                hl.dsp.submap("resize"))
